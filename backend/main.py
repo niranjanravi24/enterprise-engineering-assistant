@@ -1,20 +1,13 @@
 
 from fastapi import FastAPI
 
+from app.api.routes import router
+from app.core.config import settings
+
 app = FastAPI(
-    title="AI Engineering Assistant",
-    description="AI-powered Enterprise Software Engineering Assistant",
-    version="1.0.0"
+    title=settings.APP_NAME,
+    version=settings.APP_VERSION,
+    description="AI-powered Enterprise Software Engineering Assistant"
 )
 
-@app.get("/")
-def root():
-    return {
-        "message": "AI Engineering Assistant API is running!"
-    }
-
-@app.get("/health")
-def health_check():
-    return {
-        "status": "healthy"
-    }
+app.include_router(router)
