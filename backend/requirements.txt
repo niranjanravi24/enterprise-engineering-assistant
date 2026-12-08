@@ -6,3 +6,5 @@ python-dotenv
 python-multipart
 google-genai
 pinecone
+pypdf
+python-docx
