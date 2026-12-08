@@ -20,3 +20,16 @@ SessionLocal = sessionmaker(
 
 # Base class for database models
 Base = declarative_base()
+
+# 40
+from typing import Generator
+from sqlalchemy.orm import Session
+
+
+def get_db() -> Generator[Session, None, None]:
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
