@@ -1,6 +1,7 @@
 
 from langgraph.graph import StateGraph, START, END
-
+from langgraph.checkpoint.memory import MemorySaver
+from app.agents.approval_agent import approval_agent
 from app.agents.state import EngineeringState
 
 from app.agents.requirements_agent import requirements_agent
@@ -12,6 +13,13 @@ from app.agents.qa_agent import qa_agent
 from app.agents.devops_agent import devops_agent
 from app.agents.governance_agent import governance_agent
 
+
+def route_after_approval(state: EngineeringState) -> str:
+
+    if state["approval_status"] == "approved":
+        return "approved"
+
+    return "rejected"
 
 def build_workflow():
 
@@ -27,7 +35,7 @@ def build_workflow():
     workflow.add_node("qa", qa_agent)
     workflow.add_node("devops", devops_agent)
     workflow.add_node("governance", governance_agent)
-
+    workflow.add_node("approval", approval_agent)
     # Define the execution order
     workflow.add_edge(START, "requirements")
     workflow.add_edge("requirements", "knowledge")
@@ -37,10 +45,20 @@ def build_workflow():
     workflow.add_edge("security", "qa")
     workflow.add_edge("qa", "devops")
     workflow.add_edge("devops", "governance")
-    workflow.add_edge("governance", END)
+    workflow.add_edge("governance", "approval")
+    workflow.add_conditional_edges(
+        "approval",
+        route_after_approval,
+        {
+            "approved": END,
+            "rejected": END
+        }
+)
 
     # Compile the workflow
-    return workflow.compile()
+    checkpointer = MemorySaver()
+
+    return workflow.compile(checkpointer=checkpointer)
 
 
 # Create the compiled workflow

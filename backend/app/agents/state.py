@@ -34,3 +34,6 @@ class EngineeringState(TypedDict):
 
     # Final response
     final_response: str
+
+    # Human approval
+    approval_status: str

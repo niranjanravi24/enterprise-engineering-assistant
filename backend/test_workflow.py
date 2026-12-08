@@ -1,5 +1,6 @@
 
 from app.agents.workflow import engineering_workflow
+from langgraph.types import Command
 
 
 initial_state = {
@@ -19,27 +20,45 @@ initial_state = {
     "deployment_plan": "",
     "validation_status": "",
     "approval_required": False,
+    "approval_status": "pending",
     "final_response": ""
+}
+
+
+# Unique ID for this workflow execution
+config = {
+    "configurable": {
+        "thread_id": "expense-tracker-001"
+    }
 }
 
 
 print("Starting Enterprise Engineering Assistant...\n")
 
-result = engineering_workflow.invoke(initial_state)
+# Execute workflow until human approval is required
+result = engineering_workflow.invoke(
+    initial_state,
+    config=config
+)
 
-print("\nWorkflow completed!")
+print("\nWorkflow paused for human approval.")
 
-print("\n--- REQUIREMENTS ---")
-print(result["requirements"])
+# Display approval request
+print("\n--- APPROVAL REQUEST ---")
+print(result["__interrupt__"])
 
-print("\n--- ARCHITECTURE ---")
-print(result["architecture"])
+# Simulate human approval
+print("\nSubmitting human approval...")
 
-print("\n--- SECURITY REVIEW ---")
-print(result["security_issues"])
+result = engineering_workflow.invoke(
+    Command(resume={"decision": "approved"}),
+    config=config
+)
+
+print("\nWorkflow resumed successfully!")
+
+print("\n--- APPROVAL STATUS ---")
+print(result["approval_status"])
 
 print("\n--- VALIDATION STATUS ---")
 print(result["validation_status"])
-
-print("\n--- APPROVAL REQUIRED ---")
-print(result["approval_required"])
