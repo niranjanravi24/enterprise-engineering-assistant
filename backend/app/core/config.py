@@ -11,9 +11,13 @@ class Settings(BaseSettings):
     APP_VERSION: str = "1.0.0"
     DEBUG: bool = True
 
-    OPENAI_API_KEY: str = ""
+    # AI configuration
+    GEMINI_API_KEY: str = ""
+
+    # Vector database configuration
     PINECONE_API_KEY: str = ""
 
+    # Database configuration
     DATABASE_URL: str
 
     model_config = SettingsConfigDict(
